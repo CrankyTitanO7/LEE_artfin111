@@ -1,26 +1,18 @@
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fade-in-bottom {
+.color-layer {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 700ms ease-in-out, visibility 0s linear 700ms;
 }
 
-.fade-in-bottom.is-visible {
-  animation: fadeInUp 0.5s ease-out forwards;
+.color-layer.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 700ms ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-bottom,
-  .fade-in-bottom.is-visible {
-    opacity: 1;
-    animation: none;
+  .color-layer,
+  .color-layer.is-visible {
+    transition: none;
   }
 }
