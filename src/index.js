@@ -1,23 +1,71 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import colors from './css-colors';
 
 import './styles.css';
 import "./FadeIn.css";
 
+function useInViewOnce() {
+  const ref = React.useRef(null);
+  const [isVisible, setVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, isVisible];
+}
+
 export function FadeInFromBottom({ children }) {
-  return <div className="fade-in-bottom">{children}</div>;
+  const [ref, isVisible] = useInViewOnce();
+
+  return (
+    <div
+      ref={ref}
+      className={`fade-in-bottom ${isVisible ? 'is-visible' : ''}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 
 function FadeInSection(props) {
   const [isVisible, setVisible] = React.useState(false);
-  const domRef = React.useRef();
+  const domRef = React.useRef(null);
   React.useEffect(() => {
+    const node = domRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => setVisible(entry.isIntersecting));
     });
-    observer.observe(domRef.current);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
   return (
     <div
@@ -46,4 +94,9 @@ function App() {
 }
 
 const rootElement = document.getElementById('root');
-ReactDOM.render(<App />, rootElement);
+
+if (!rootElement) {
+  throw new Error('Unable to find the #root element');
+}
+
+createRoot(rootElement).render(<App />);

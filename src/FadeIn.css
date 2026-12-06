@@ -11,11 +11,15 @@
 
 .fade-in-bottom {
   opacity: 0;
+}
+
+.fade-in-bottom.is-visible {
   animation: fadeInUp 0.5s ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-bottom {
+  .fade-in-bottom,
+  .fade-in-bottom.is-visible {
     opacity: 1;
     animation: none;
   }
