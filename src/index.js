@@ -1,17 +1,23 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import colors from './css-colors';
 
 import './styles.css';
-import './FadeIn.css';
 
-function useActiveColorIndex(count) {
+const imageContext = require.context('./assets/nim', false, /\.png$/i);
+
+const images = imageContext
+  .keys()
+  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(key => imageContext(key));
+
+function useActiveImageIndex(count) {
   const [activeIndex, setActiveIndex] = React.useState(0);
 
   React.useEffect(() => {
     let frameId = null;
+    const lastIndex = Math.max(0, count - 1);
 
-    const updateActiveColor = () => {
+    const updateActiveImage = () => {
       frameId = null;
 
       const scrollableHeight =
@@ -21,16 +27,16 @@ function useActiveColorIndex(count) {
           ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
           : 0;
 
-      setActiveIndex(Math.round(progress * (count - 1)));
+      setActiveIndex(Math.round(progress * lastIndex));
     };
 
     const requestUpdate = () => {
       if (frameId === null) {
-        frameId = window.requestAnimationFrame(updateActiveColor);
+        frameId = window.requestAnimationFrame(updateActiveImage);
       }
     };
 
-    updateActiveColor();
+    updateActiveImage();
     window.addEventListener('scroll', requestUpdate, { passive: true });
     window.addEventListener('resize', requestUpdate);
 
@@ -47,33 +53,29 @@ function useActiveColorIndex(count) {
 }
 
 function App() {
-  const activeIndex = useActiveColorIndex(colors.length);
+  const activeIndex = useActiveImageIndex(images.length);
 
   return (
-    <div className="App">
-      <h1>All the CSS colors!</h1>
-
+    <main className="App">
       <div className="layers">
-        {colors.map((color, index) => (
+        {images.map((src, index) => (
           <div
-            key={color}
-            className={`box color-layer ${
-              index === activeIndex ? 'is-visible' : ''
-            }`}
-            style={{ backgroundColor: color, zIndex: -(index + 1) }}
+            key={src}
+            className={`layer ${index === activeIndex ? 'is-visible' : ''}`}
+            style={{ zIndex: -(index + 1) }}
             aria-hidden={index !== activeIndex}
           >
-            <span>{color}</span>
+            <img src={src} alt={`Nim drawing ${index + 1}`} draggable="false" />
           </div>
         ))}
       </div>
 
       <div
         className="scroll-track"
-        style={{ height: `${colors.length * 100}vh` }}
+        style={{ height: `${images.length * 100}vh` }}
         aria-hidden="true"
       />
-    </div>
+    </main>
   );
 }
 
